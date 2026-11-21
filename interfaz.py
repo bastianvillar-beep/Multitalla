@@ -1,38 +1,32 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
-# ---------------------------------------------------------------------------
 #  PALETA (cambiar aquí para cambiar todo el look)
-# ---------------------------------------------------------------------------
-# Cada color es (modo claro, modo oscuro). CustomTkinter elige solo el que toca.
-BG = ("#DDD5C5", "#1C1F24")            # fondo general (lino más profundo / carbón)
-CARD = ("#F5F1E8", "#272B32")          # tarjeta del formulario
-PRIMARY = ("#2F4A6B", "#4F78AD")       # relleno principal (azul denim)
+# Cada color es modo claro y modo oscuro
+BG = ("#DDD5C5", "#1C1F24")          
+CARD = ("#F5F1E8", "#272B32")         
+PRIMARY = ("#2F4A6B", "#4F78AD")      
 PRIMARY_HOVER = ("#243A55", "#6389BD")
-PRIMARY_TEXT = ("#2F4A6B", "#8DB1E3")  # azul cuando se usa como color de texto
-ACCENT = ("#D9A441", "#D9A441")        # acento (mostaza)
-ACCENT_SOFT = ("#F3E3BC", "#3A3222")   # fondo del recuadro de resultado
-TEXT = ("#22262B", "#ECE8DF")          # texto principal
-MUTED = ("#6F6E66", "#9A9A92")         # texto secundario
-SOFT = ("#CFC7B5", "#343942")          # botones secundarios (Limpiar)
+PRIMARY_TEXT = ("#2F4A6B", "#8DB1E3")  
+ACCENT = ("#D9A441", "#D9A441")       
+ACCENT_SOFT = ("#F3E3BC", "#3A3222")   
+TEXT = ("#22262B", "#ECE8DF")         
+MUTED = ("#6F6E66", "#9A9A92")         
+SOFT = ("#CFC7B5", "#343942")         
 SOFT_HOVER = ("#C4BBA7", "#40464F")
 BORDER = ("#C9C0AE", "#3B4048")
 
 FUENTE = "Segoe UI"
 
 
-# ===========================================================================
 #  PUNTO DE CONEXIÓN CON LA LÓGICA  (reemplazar el contenido de esta función)
-# ===========================================================================
 def convertir(genero, prenda, medidas):
     # TODO: implementar la conversión cm -> talla US.
     return "Talla US ?", f"{genero} / {prenda}\n{medidas}"
 
 
-# ===========================================================================
+
 #  CONFIGURACIÓN: prendas por género y medidas que pide cada una
-#  (clave, etiqueta visible). Si una prenda no está aquí, no aparece.
-# ===========================================================================
 CAMPOS = {
     "mujer": {
         "poleras":    [("torso", "Torso / busto (contorno)"),
@@ -63,9 +57,8 @@ AYUDAS = {
 }
 
 
-# ===========================================================================
+
 #  INTERFAZ
-# ===========================================================================
 class Chips(ctk.CTkFrame):
     """Fila de botones separados, todos del mismo ancho. El activo va relleno."""
 
@@ -148,7 +141,7 @@ class Formulario(ctk.CTkFrame):
                       fg_color=SOFT, hover_color=SOFT_HOVER, text_color=TEXT,
                       font=ctk.CTkFont(FUENTE, 13)).pack(side="left", padx=(10, 0))
 
-        # Recuadro de resultado (oculto hasta que haya uno)
+        # Recuadro de resultado
         self.caja = ctk.CTkFrame(self, corner_radius=16, fg_color=ACCENT_SOFT,
                                  border_width=2, border_color=ACCENT)
         self.caja.columnconfigure(0, weight=1)
@@ -213,7 +206,7 @@ class App(ctk.CTk):
                      text_color=MUTED, font=ctk.CTkFont(FUENTE, 12), anchor="w").grid(
             row=1, column=0, sticky="w")
 
-        # Interruptor de modo oscuro (arriba a la derecha)
+        # Interruptor de modo oscuro
         self.switch_oscuro = ctk.CTkSwitch(
             cabecera, text="Modo oscuro", command=self._toggle_oscuro,
             font=ctk.CTkFont(FUENTE, 12), text_color=TEXT,
@@ -221,23 +214,23 @@ class App(ctk.CTk):
             button_hover_color=("#F0F0F0", "#FFFFFF"), fg_color=SOFT)
         self.switch_oscuro.grid(row=0, column=1, rowspan=2, sticky="e", padx=(12, 0))
 
-        # --- 1) Género (chips separados: el activo va relleno en azul) ---
+        #Género
         self.genero_btn = Chips(self, command=self._on_genero, height=42,
                                 font=ctk.CTkFont(FUENTE, 14, "bold"))
         self.genero_btn.set_values([g.capitalize() for g in CAMPOS])
         self.genero_btn.pack(fill="x", padx=28, pady=(0, 10))
 
-        # --- 2) Prendas (cambian según el género) ---
+        #Prendas
         self.prenda_btn = Chips(self, command=self._on_prenda, height=36,
                                 font=ctk.CTkFont(FUENTE, 13))
         self.prenda_btn.pack(fill="x", padx=28, pady=(0, 14))
 
-        # --- Tarjeta blanca redondeada donde va el formulario ---
+        #Tarjeta blanca redondeada donde va el formulario
         self.tarjeta = ctk.CTkFrame(self, corner_radius=24, fg_color=CARD,
                                     border_width=1, border_color=BORDER)
         self.tarjeta.pack(fill="both", expand=True, padx=28, pady=(0, 24))
 
-        # Se crean todos los formularios una vez; así se conservan los datos
+        # Se crean todos los formularios una vez y así se conservan los datos
         self.formularios = {
             (g, p): Formulario(self.tarjeta, g, p)
             for g, prendas in CAMPOS.items() for p in prendas
@@ -249,7 +242,7 @@ class App(ctk.CTk):
         self.genero_btn.set("Mujer")
         self._mostrar("mujer", "poleras")
 
-    # -- eventos --
+    #eventos
     def _toggle_oscuro(self):
         ctk.set_appearance_mode("dark" if self.switch_oscuro.get() else "light")
 
