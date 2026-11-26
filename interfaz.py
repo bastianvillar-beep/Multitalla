@@ -1,29 +1,25 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
+# Lógica de conversión (archivo tallas.py, en la misma carpeta que este)
+from tallas import convertir
+
 #  PALETA (cambiar aquí para cambiar todo el look)
 # Cada color es modo claro y modo oscuro
-BG = ("#DDD5C5", "#1C1F24")          
-CARD = ("#F5F1E8", "#272B32")         
-PRIMARY = ("#2F4A6B", "#4F78AD")      
+BG = ("#DDD5C5", "#1C1F24")
+CARD = ("#F5F1E8", "#272B32")
+PRIMARY = ("#2F4A6B", "#4F78AD")
 PRIMARY_HOVER = ("#243A55", "#6389BD")
-PRIMARY_TEXT = ("#2F4A6B", "#8DB1E3")  
-ACCENT = ("#D9A441", "#D9A441")       
-ACCENT_SOFT = ("#F3E3BC", "#3A3222")   
-TEXT = ("#22262B", "#ECE8DF")         
-MUTED = ("#6F6E66", "#9A9A92")         
-SOFT = ("#CFC7B5", "#343942")         
+PRIMARY_TEXT = ("#2F4A6B", "#8DB1E3")
+ACCENT = ("#D9A441", "#D9A441")
+ACCENT_SOFT = ("#F3E3BC", "#3A3222")
+TEXT = ("#22262B", "#ECE8DF")
+MUTED = ("#6F6E66", "#9A9A92")
+SOFT = ("#CFC7B5", "#343942")
 SOFT_HOVER = ("#C4BBA7", "#40464F")
 BORDER = ("#C9C0AE", "#3B4048")
 
 FUENTE = "Segoe UI"
-
-
-#  PUNTO DE CONEXIÓN CON LA LÓGICA  (reemplazar el contenido de esta función)
-def convertir(genero, prenda, medidas):
-    # TODO: implementar la conversión cm -> talla US.
-    return "Talla US ?", f"{genero} / {prenda}\n{medidas}"
-
 
 
 #  CONFIGURACIÓN: prendas por género y medidas que pide cada una
@@ -55,7 +51,6 @@ AYUDAS = {
     "vestidos": "Se necesitan busto, cintura y cadera.",
     "faldas": "Mide la cintura en su parte más estrecha y la cadera en la parte más ancha.",
 }
-
 
 
 #  INTERFAZ
@@ -149,7 +144,7 @@ class Formulario(ctk.CTkFrame):
                                       font=ctk.CTkFont(FUENTE, 24, "bold"))
         self.resultado.grid(row=0, column=0, padx=16, pady=(14, 2))
         self.detalle = ctk.CTkLabel(self.caja, text="", text_color=TEXT, justify="center",
-                                    font=ctk.CTkFont(FUENTE, 12))
+                                    wraplength=380, font=ctk.CTkFont(FUENTE, 12))
         self.detalle.grid(row=1, column=0, padx=16, pady=(0, 14))
         self.caja.grid(row=4, column=0, sticky="ew", pady=(4, 0))
         self.caja.grid_remove()
@@ -192,8 +187,9 @@ class App(ctk.CTk):
         super().__init__(fg_color=BG)
         ctk.set_appearance_mode("light")
         self.title("Multitalla")
-        self.geometry("540x680")
-        self.minsize(500, 640)
+        # Más alto que antes: el resultado ahora muestra varias regiones
+        self.geometry("540x800")
+        self.minsize(500, 760)
 
         # --- Encabezado ---
         cabecera = ctk.CTkFrame(self, fg_color="transparent")
@@ -202,7 +198,7 @@ class App(ctk.CTk):
         ctk.CTkLabel(cabecera, text="Conversor de tallas", text_color=TEXT,
                      font=ctk.CTkFont(FUENTE, 26, "bold"), anchor="w").grid(
             row=0, column=0, sticky="w")
-        ctk.CTkLabel(cabecera, text="Ingresa tus medidas en centímetros y obtén tu talla americana.",
+        ctk.CTkLabel(cabecera, text="Ingresa tus medidas en centímetros y obtén tu talla en varias regiones.",
                      text_color=MUTED, font=ctk.CTkFont(FUENTE, 12), anchor="w").grid(
             row=1, column=0, sticky="w")
 
@@ -214,18 +210,18 @@ class App(ctk.CTk):
             button_hover_color=("#F0F0F0", "#FFFFFF"), fg_color=SOFT)
         self.switch_oscuro.grid(row=0, column=1, rowspan=2, sticky="e", padx=(12, 0))
 
-        #Género
+        # Género
         self.genero_btn = Chips(self, command=self._on_genero, height=42,
                                 font=ctk.CTkFont(FUENTE, 14, "bold"))
         self.genero_btn.set_values([g.capitalize() for g in CAMPOS])
         self.genero_btn.pack(fill="x", padx=28, pady=(0, 10))
 
-        #Prendas
+        # Prendas
         self.prenda_btn = Chips(self, command=self._on_prenda, height=36,
                                 font=ctk.CTkFont(FUENTE, 13))
         self.prenda_btn.pack(fill="x", padx=28, pady=(0, 14))
 
-        #Tarjeta blanca redondeada donde va el formulario
+        # Tarjeta redondeada donde va el formulario
         self.tarjeta = ctk.CTkFrame(self, corner_radius=24, fg_color=CARD,
                                     border_width=1, border_color=BORDER)
         self.tarjeta.pack(fill="both", expand=True, padx=28, pady=(0, 24))
@@ -242,7 +238,7 @@ class App(ctk.CTk):
         self.genero_btn.set("Mujer")
         self._mostrar("mujer", "poleras")
 
-    #eventos
+    # eventos
     def _toggle_oscuro(self):
         ctk.set_appearance_mode("dark" if self.switch_oscuro.get() else "light")
 
